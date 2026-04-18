@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Manan Garg Tic Tac Toe</title>
+
+<style>
+  body {
+    font-family: Arial;
+    text-align: center;
+    margin: 0;
+    color: white;
+
+    /* Gamer background */
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    height: 100vh;
+  }
+
+  h1 {
+    margin-top: 20px;
+    font-size: 28px;
+    text-shadow: 0 0 10px #00f7ff, 0 0 20px #00f7ff;
+  }
+
+  h2 {
+    font-weight: normal;
+    color: #ccc;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 90vw;
+    max-width: 320px;
+    margin: 30px auto;
+  }
+
+  .cell {
+    width: 100%;
+    aspect-ratio: 1;
+    font-size: 8vw;
+    max-font-size: 40px;
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+
+    background: rgba(255,255,255,0.1);
+    color: #00f7ff;
+
+    box-shadow: 0 0 10px rgba(0,255,255,0.5);
+  }
+
+  .cell:hover {
+    background: rgba(0,255,255,0.2);
+  }
+
+  #status {
+    font-size: 18px;
+    margin-top: 10px;
+    color: #fff;
+  }
+
+  button {
+    margin-top: 15px;
+    padding: 10px 20px;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+
+    background: #00f7ff;
+    color: black;
+    box-shadow: 0 0 10px #00f7ff;
+  }
+
+  button:hover {
+    background: #00c2cc;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>Manan Garg Tic Tac Toe</h1>
+<h2>(Hard AI)</h2>
+
+<div class="board" id="board"></div>
+<p id="status"></p>
+<button onclick="resetGame()">Restart</button>
+
+<script>
+let board = ["","","","","","","","",""];
+let gameOver = false;
+
+const boardDiv = document.getElementById("board");
+const statusText = document.getElementById("status");
+
+function drawBoard() {
+  boardDiv.innerHTML = "";
+  board.forEach((cell, i) => {
+    const btn = document.createElement("button");
+    btn.className = "cell";
+    btn.innerText = cell;
+    btn.onclick = () => playerMove(i);
+    boardDiv.appendChild(btn);
+  });
+}
+
+function playerMove(i) {
+  if (board[i] || gameOver) return;
+  board[i] = "X";
+
+  if (checkWinner(board, "X")) return endGame("You win!");
+  aiMove();
+}
+
+function aiMove() {
+  let bestScore = -Infinity;
+  let move;
+
+  for (let i = 0; i < 9; i++) {
+    if (board[i] === "") {
+      board[i] = "O";
+      let score = minimax(board, 0, false);
+      board[i] = "";
+      if (score > bestScore) {
+        bestScore = score;
+        move = i;
+      }
+    }
+  }
+
+  board[move] = "O";
+
+  if (checkWinner(board, "O")) return endGame("AI wins!");
+  drawBoard();
+}
+
+function minimax(newBoard, depth, isMaximizing) {
+  if (checkWinner(newBoard, "O")) return 10 - depth;
+  if (checkWinner(newBoard, "X")) return depth - 10;
+  if (!newBoard.includes("")) return 0;
+
+  if (isMaximizing) {
+    let bestScore = -Infinity;
+    for (let i = 0; i < 9; i++) {
+      if (newBoard[i] === "") {
+        newBoard[i] = "O";
+        let score = minimax(newBoard, depth + 1, false);
+        newBoard[i] = "";
+        bestScore = Math.max(score, bestScore);
+      }
+    }
+    return bestScore;
+  } else {
+    let bestScore = Infinity;
+    for (let i = 0; i < 9; i++) {
+      if (newBoard[i] === "") {
+        newBoard[i] = "X";
+        let score = minimax(newBoard, depth + 1, true);
+        newBoard[i] = "";
+        bestScore = Math.min(score, bestScore);
+      }
+    }
+    return bestScore;
+  }
+}
+
+function checkWinner(b, player) {
+  const wins = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+  return wins.some(combo => combo.every(i => b[i] === player));
+}
+
+function endGame(msg) {
+  gameOver = true;
+  statusText.innerText = msg;
+  drawBoard();
+}
+
+function resetGame() {
+  board = ["","","","","","","","",""];
+  gameOver = false;
+  statusText.innerText = "";
+  drawBoard();
+}
+
+drawBoard();
+</script>
+
+</body>
+</html>
